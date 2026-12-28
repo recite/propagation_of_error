@@ -75,3 +75,31 @@ test_that("weighted paths use the matching weights", {
   expect_setequal(p$event_time, -3:3)
   expect_equal(weighted_median_count(c(1, 2, 100), c(1, 1, 3)), 100)
 })
+
+test_that("the manuscript distinguishes cited, retained and informative stacks", {
+  panel <- read_gzip_csv(file.path(root, "data/matching/panel.csv.gz"))
+  x <- stack_window(panel)
+  cited <- x[x$citations > 0, ]
+  ids <- cited$stack_id
+  informative <- Reduce(intersect, list(
+    ids[cited$treated == 1], ids[cited$treated == 0],
+    ids[cited$event_time < 0], ids[cited$event_time > 0]
+  ))
+  fit <- stack_model(panel)
+  used <- x[fixest::obs(fit$model), ]
+  kept <- unique(used$stack_id)
+  expect_true(all(informative %in% kept))
+  expect_lt(length(informative), length(kept))
+  expect_lt(length(kept), length(unique(ids)))
+  restricted <- stack_fit(x[x$stack_id %in% informative, ])
+  expect_equal(restricted$estimate, fit$estimate$estimate, tolerance = 1e-8)
+
+  reported <- jsonlite::read_json(file.path(root, "tabs/results.json"))
+  count <- function(name) as.integer(gsub(",", "", reported[[name]]))
+  expect_equal(count("CitedStacks"), length(unique(ids)))
+  expect_equal(count("PoissonStacks"), length(kept))
+  expect_equal(count("PoissonTreated"), length(unique(used$stack_id[used$treated == 1])))
+  expect_equal(count("InformativeStacks"), length(informative))
+  partial <- x$publication_year == x$retraction_year - 1
+  expect_equal(count("PublicationYearOnly"), length(unique(x$stack_id[partial])))
+})

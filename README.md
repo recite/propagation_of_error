@@ -14,9 +14,11 @@ Among 2016 hand-coded citing passages, 234 of 256 citations made after the retra
 
 ## Data and research design
 
-The treated articles are every Retraction Watch retraction of a research article published 2000–2019 and retracted 2005–2022 at least two years after publication with an original DOI (9,555 articles), of which 8,963 resolve to an OpenAlex journal article and 8,627 find at least one comparison article. Citation histories through 2025 come from OpenAlex for treated and comparison articles alike. Comparison articles are drawn from the same journal and publication year and matched on pre-retraction citations only, up to five per retracted article (26,138 distinct comparison articles).
+The treated articles are every Retraction Watch retraction of a research article or clinical study published 2000–2019 and retracted 2005–2022 at least two years after publication with an original DOI (9,555 articles), of which 8,963 resolve to an OpenAlex journal article and 8,627 find at least one comparison article. Citation histories through 2025 come from OpenAlex for treated and comparison articles alike. Comparison articles are drawn from the same journal and publication year and matched on pre-retraction citations only, up to five per retracted article (26,138 distinct comparison articles).
 
-The main estimate is a Poisson regression with a fixed effect for each article within its matched set and for each matched set and event year, clustered by article: it compares each retracted article's proportional change in citations with that of its own comparison articles. Event-year estimates, an additive version, a synthetic difference-in-differences by retraction-year cohort, heterogeneity, pre-trend checks and leave-one-out exercises are in the paper. The [pre-analysis plan](docs/design.md) was committed before estimation.
+The main estimate is a Poisson regression with a fixed effect for each article within its matched set and for each matched set and event year, clustered by article: it compares each retracted article's proportional change in citations with that of its own comparison articles. Event-year estimates, an additive version, a synthetic difference-in-differences by retraction-year cohort, heterogeneity, pre-trend checks and leave-one-out exercises are in the paper.
+
+The [pre-analysis plan](https://github.com/recite/propagation_of_error/blob/42ae87ef9c540c1fd6151b603c702f2f4903a47b/docs/design.md) was committed before estimation. We [sampled up to 20 candidates per journal and year](https://github.com/recite/propagation_of_error/blob/be1130f9cd1c8efc41c1801ea8f22ca8cbb3345a/docs/design.md#changes-after-this-plan). The plan called for all candidates in pools of up to 200. We also extended the event study from years −3 through +5 to years −10 through +10.
 
 A 2016 Web of Science snapshot of citations to the same articles serves as measurement validation: on 19,351 article-years for the same articles, OpenAlex counts are 1.10 times the WoS counts, agree exactly for 50.0% and within one citation for 78.2%.
 
@@ -39,4 +41,4 @@ make check
 | `data/wos_2016/` | The 2016 Web of Science files and their tidy derivatives |
 | `data/analysis/` | Every estimate as CSV |
 | `R/`, `scripts/` | Estimation modules and numbered acquisition stages |
-| `docs/` | Pre-analysis plan, data notes, provenance of copied code |
+| `docs/` | Data notes and provenance of copied code |
