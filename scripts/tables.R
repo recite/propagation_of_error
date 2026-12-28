@@ -276,6 +276,18 @@ lag_all <- read_analysis("time_to_retraction.csv") |> filter(group == "all")
 
 spec <- function(name) filter(estimates, specification == name)
 main <- estimates[1, ]
+source("R/stacked.R")
+stacks <- read.csv("data/matching/stacks.csv")
+window <- stack_window(read.csv(gzfile("data/matching/panel.csv.gz")))
+# The article and year effects absorb any change confined to one arm or one period.
+cited <- window |>
+  filter(citations > 0) |>
+  summarise(
+    arms = n_distinct(treated), periods = n_distinct(event_time > 0),
+    .by = stack_id
+  )
+informative <- sum(cited$arms == 2L & cited$periods == 2L)
+stopifnot(informative <= main$treated, main$treated <= main$stacks, main$stacks <= nrow(cited))
 five <- spec("Years +1 to +5")
 additive <- filter(estimates, model == "OLS")[1, ]
 early_pre <- spec("Pre-period -3 to -2 (year before retraction excluded)")
@@ -383,6 +395,9 @@ macros <- c(
   ShortLagExcluded = count(sum(unlist(frame_summary$retracted_within_two_years))),
   EarlyPrePercent = pct(early_pre$percent),
   EarlyPreInterval = pct_ci(early_pre$percent_lower, early_pre$percent_upper),
+  PublicationYearOnly = count(sum(stacks$complete_pre_years == 0)),
+  CitedStacks = count(nrow(cited)),
+  InformativeStacks = count(informative),
   PoissonStacks = count(main$stacks),
   PoissonTreated = count(main$treated),
   LagFourPlusPercent = pct(100 * lag_all$share_four_or_more),
