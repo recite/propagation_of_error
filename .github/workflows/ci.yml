@@ -13,8 +13,13 @@ jobs:
         with:
           r-version: '4.6.0'
           use-public-rspm: true
-      - name: Install document tools
-        run: sudo apt-get update && sudo apt-get install -y latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra lmodern libglpk-dev
+      - name: Install document tools and R build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            latexmk texlive-xetex texlive-latex-recommended texlive-latex-extra lmodern \
+            libglpk-dev libgmp-dev libxml2-dev libpng-dev \
+            libfontconfig-dev libfreetype-dev libharfbuzz-dev libfribidi-dev
       - uses: r-lib/actions/setup-renv@v2
       - name: Install Python dependencies
         run: python3 -m pip install -r requirements.txt
